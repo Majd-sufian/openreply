@@ -3,7 +3,7 @@ import { canManageWorkspace, getCurrentWorkspaceContext } from "@/lib/workspace-
 import { getBaseUrl, getMissingInstagramOAuthEnv } from "@/lib/env";
 import { createOAuthState, getAuthorizationUrl } from "@/lib/meta/oauth";
 
-export async function GET() {
+export async function GET(request: Request) {
   const context = await getCurrentWorkspaceContext();
   if (!context) {
     return NextResponse.redirect(`${getBaseUrl()}/login`);
@@ -25,7 +25,11 @@ export async function GET() {
   }
 
   const redirectUri = `${getBaseUrl()}/api/instagram/callback`;
-  const state = createOAuthState(context.workspaceId);
+  const instagramId = new URL(request.url).searchParams.get("instagramId") || undefined;
+  if (instagramId && !/^\d{1,32}$/.test(instagramId)) {
+    return NextResponse.json({ error: "Invalid Instagram account ID" }, { status: 400 });
+  }
+  const state = createOAuthState(context.workspaceId, instagramId);
 
   return NextResponse.redirect(getAuthorizationUrl(redirectUri, state));
 }

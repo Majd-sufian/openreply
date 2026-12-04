@@ -60,7 +60,7 @@ export async function GET(request: NextRequest) {
   try {
     const redirectUri = `${baseUrl}/api/instagram/callback`;
     const account = process.env.INSTAGRAM_UNIFIED_CONFIG_ID
-      ? await connectUnifiedAccount(code, redirectUri)
+      ? await connectUnifiedAccount(code, redirectUri, state.instagramId)
       : await connectLegacyAccount(code, redirectUri);
     const { accessToken: longLivedToken, profile: userInfo, expiresAt: tokenExpiresAt } = account;
     // Webhooks and the messaging API key off the professional account ID
@@ -139,9 +139,9 @@ export async function GET(request: NextRequest) {
   }
 }
 
-async function connectUnifiedAccount(code: string, redirectUri: string) {
+async function connectUnifiedAccount(code: string, redirectUri: string, instagramId?: string) {
   const accessToken = await exchangeUnifiedCode(code, redirectUri);
-  return { accessToken, ...await getUnifiedInstagramAccount(accessToken) };
+  return { accessToken, ...await getUnifiedInstagramAccount(accessToken, instagramId) };
 }
 
 async function connectLegacyAccount(code: string, redirectUri: string) {

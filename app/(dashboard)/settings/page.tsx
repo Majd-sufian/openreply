@@ -221,12 +221,16 @@ export default function SettingsPage() {
         </div>
 
         <div className="mt-6 pt-4 border-t border-border flex gap-3">
-          <a
-            href="/api/instagram/connect"
-            className="px-4 py-2 rounded text-sm font-medium transition-colors bg-accent text-white hover:bg-accent-hover"
-          >
-            {t("Connect using your own Meta app")}
-          </a>
+          <form action="/api/instagram/connect" method="get" className="flex flex-wrap items-end gap-2">
+            <label className="text-sm">
+              Instagram account ID (optional)
+              <input name="instagramId" inputMode="numeric" pattern="[0-9]{1,32}" maxLength={32}
+                className="block rounded border px-2 py-1" />
+            </label>
+            <button type="submit" className="px-4 py-2 rounded text-sm font-medium bg-accent text-white">
+              {t("Connect using your own Meta app")}
+            </button>
+          </form>
         </div>
       </section>
 

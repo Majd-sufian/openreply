@@ -903,7 +903,7 @@ export async function debugToken(inputToken: string, accessToken: string) {
 }
 
 /** Resolve the Instagram asset granted in the Business Login dialog. */
-export async function getUnifiedInstagramAccount(accessToken: string) {
+export async function getUnifiedInstagramAccount(accessToken: string, requestedId?: string) {
   const appId = requireEnv("INSTAGRAM_APP_ID");
   const url = new URL(`${facebookGraphBase()}/debug_token`);
   url.searchParams.set("input_token", accessToken);
@@ -939,9 +939,9 @@ export async function getUnifiedInstagramAccount(accessToken: string) {
   // A self-hoster can pin an account; querying its profile with the granted
   // token still requires Meta to authorize access to that account.
   const selectedId = targets.length === 0
-    ? process.env.INSTAGRAM_UNIFIED_ACCOUNT_ID
+    ? requestedId ?? process.env.INSTAGRAM_UNIFIED_ACCOUNT_ID
     : ids.length === 1 ? ids[0] : null;
-  if (!selectedId || !/^\d+$/.test(selectedId)) {
+  if (!selectedId || !/^\d+$/.test(selectedId) || (requestedId && requestedId !== selectedId)) {
     throw new Error("Authorize exactly one Instagram account with comment and message access");
   }
   return {
