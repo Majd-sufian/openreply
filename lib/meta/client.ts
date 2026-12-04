@@ -938,7 +938,9 @@ export async function getUnifiedInstagramAccount(accessToken: string) {
   // Meta can omit granular target IDs for grants that apply to all assets.
   // A self-hoster can pin an account; querying its profile with the granted
   // token still requires Meta to authorize access to that account.
-  const selectedId = process.env.INSTAGRAM_UNIFIED_ACCOUNT_ID ?? (ids.length === 1 ? ids[0] : null);
+  const selectedId = targets.length === 0
+    ? process.env.INSTAGRAM_UNIFIED_ACCOUNT_ID
+    : ids.length === 1 ? ids[0] : null;
   if (!selectedId || !/^\d+$/.test(selectedId)) {
     throw new Error("Authorize exactly one Instagram account with comment and message access");
   }
